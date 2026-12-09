@@ -1,0 +1,4 @@
+interface:
+  display_name: "lbj goat pcb"
+  short_description: "通过 Gateway 操作嘉立创专业版，核对飞线、原生重绘和实物焊接条件"
+  default_prompt: "使用 $lbj-goat-pcb 检查这块板的网络、布线和实际焊接条件。"
