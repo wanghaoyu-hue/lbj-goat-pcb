@@ -11,6 +11,7 @@ description: 用嘉立创 EDA 专业版 Gateway 导入 KiCad 或专业版工程�
 |---|---|
 | 连上 Gateway、导入文件、检查 DRC 或消除飞线 | [连接、导入与排线](references/gateway-routing.md)。先探测已有桥和窗口，再按工程及文档 UUID 工作。 |
 | 从 KiCad 迁移，或希望用 EDA 专用券并保留连线 | [普通导入、原生重绘与等价验证](references/native-rebuild.md)。先明确交付的是可编辑的导入工程，还是从空白建立的专业版原理图和 PCB。 |
+| 修改完成、准备交付，或下单助手显示「非 EDA」 | [下单来源验收](references/order-verification.md)。每次修改都检查最终版，记录下单助手实测结果；订单由用户确认。 |
 | 判断排针、排母、SMA 等能否实际插入、焊接及装配 | [焊接与装配复核](references/assembly.md)。用本次导出的 CAM 和实际采购料号的机械图量尺寸。 |
 
 脚本位于本技能的 `scripts/`，以下命令从技能目录执行。Python 3.10 或更高版本即可运行 Gateway 和 JSON/CSV 比对。直接读取 KiCad PCB 需 `sexpdata`，解析制造图层需 `gerbonara`。按使用场景在项目虚拟环境安装相应依赖。
@@ -21,4 +22,4 @@ python scripts/compare_pins.py schematic.json pcb.json
 python scripts/cam.py --help
 ```
 
-交付时指明工程名、所依据的版本、执行过的检查及尚未验证的项目。分别说明设计规则结果、实际铜层连通性和机械适配情况。免费券抵扣取决于嘉立创当前规则、账号和订单；设计任务完成于工程交付，下单由用户决定。
+每次 PCB 新画、修改、重布线或重新导出后，按最终保存的工程和目标 PCB 复查 DRC、网表、铜层连通性，并通过嘉立创官方下单预览确认来源识别。交付记录分别列出「原生 EDA 已确认」「非 EDA」「未验证」之一及证据。下单预览仅供核验，提交订单由用户决定。若识别只能通过界面完成，告知用户从哪块板打开预览，保留「未验证」状态，继续完成可用 API 验证的工作。
