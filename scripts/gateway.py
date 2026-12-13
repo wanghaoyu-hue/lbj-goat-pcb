@@ -109,7 +109,7 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("status")
     sub.add_parser("context")
-    for cmd in ("drc", "netlist"):
+    for cmd in ("drc", "netlist", "source"):
         p = sub.add_parser(cmd)
         p.add_argument("--project", required=True)
         p.add_argument("--doc", required=True)
@@ -141,12 +141,25 @@ teams:(await eda.dmt_Team.getAllTeamsInfo()).map(t => ({name:t.name,uuid:t.uuid}
             js = """const d=await eda.pcb_Drc.check(true,false,true);
 if (!Array.isArray(d)) throw Error('Unsupported DRC response');
 return d;"""
+        elif args.action == "source":
+            js = "return await eda.sys_FileManager.getDocumentSource();"
         elif kind == "sch":
             js = """const f=await eda.sch_ManufactureData.getNetlistFile('audit','JLCEDA');
 return JSON.parse(await f.text());"""
         else:
             js = "return JSON.parse(await eda.pcb_Net.getNetlist('JLCEDA'));"
         result = execute(target, guard + js)
+        if args.action == "source":
+            if not isinstance(result, str) or not result.strip():
+                raise ValueError("Empty PCB source")
+            header, body = result.split("\n", 1)[0].rstrip("\r|").split("||", 1)
+            doc = json.loads(body)
+            if json.loads(header).get("type") != "DOCHEAD" or doc.get("docType") != "PCB" or doc.get("uuid") != args.doc:
+                raise ValueError("Unexpected document source")
+            with args.out.open("x", encoding="utf-8", newline="") as output:
+                output.write(result)
+            print(args.out)
+            return 0
         if args.action == "netlist" and not (isinstance(result, dict) and result.get("components")):
             raise ValueError("Empty or unsupported netlist")
         with args.out.open("x", encoding="utf-8") as output:
