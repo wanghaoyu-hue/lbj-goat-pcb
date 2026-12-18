@@ -32,6 +32,36 @@ def copper_islands(layer, bounds, width, height):
     return label(mask)[0]
 
 
+def check_art_drill(z, top, bottom, keyring):
+    """JLC Pro simple art preset only. NPTH flashes are not conducting vias."""
+    for suffix in ("FCTS", "FCBS", "FCBM", "FCBO"):
+        if z.getinfo(member(z, suffix)).file_size == 0:
+            raise ValueError(f"Empty color fabrication file: {suffix}")
+    drills = [n for n in z.namelist() if n.lower().endswith((".drl", ".xln", ".exc"))]
+    if not keyring:
+        if drills:
+            raise ValueError("Expected a drill-free art board")
+        return
+    if len(drills) != 1 or not drills[0].lower().endswith("npth_through.drl"):
+        raise ValueError("Expected only the keyring NPTH drill file")
+    source = z.read(drills[0]).decode("utf-8-sig")
+    drill = ExcellonFile.from_string(source)
+    if (";TYPE=NON_PLATED" not in source or len(drill.objects) != 1
+            or type(drill.objects[0]).__name__ != "Flash"):
+        raise ValueError("Expected one round non-plated keyring hole")
+    hole = drill.objects[0].converted(MM)
+    if not all(abs(a-b) <= .001 for a,b in zip((hole.x, hole.y, hole.tool.diameter), keyring)):
+        raise ValueError("Wrong keyring location or diameter")
+    for layer in (top, bottom):
+        for obj in list(layer.objects):
+            if type(obj).__name__ != "Flash":
+                continue
+            flash = obj.converted(MM)
+            if (abs(flash.x-hole.x) <= .001 and abs(flash.y-hole.y) <= .001 and
+                    abs(getattr(flash.aperture, "diameter", 0)-hole.tool.diameter) <= .001):
+                layer.objects.remove(obj)
+
+
 def check(args):
     expected = read(args.netlist)
     keys = {f"{r}_{p}": (r,p) for r,p in expected}
@@ -40,7 +70,13 @@ def check(args):
     with zipfile.ZipFile(args.zip) as z:
         outline = gerber(z, args.outline)
         top, bottom = gerber(z,args.top), gerber(z,args.bottom)
-        drill = ExcellonFile.from_string(z.read(member(z,args.pth)).decode("utf-8-sig"))
+        if args.pth:
+            if args.keyring:
+                raise ValueError("--keyring requires --art-smd")
+            drill = ExcellonFile.from_string(z.read(member(z,args.pth)).decode("utf-8-sig"))
+        else:
+            check_art_drill(z, top, bottom, args.keyring)
+            drill = None
         probes = json.loads(z.read(member(z,args.probe)))["pins"]
     (xmin,ymin),(xmax,ymax) = outline.bounding_box(unit=MM)
     scale = args.pixels_per_mm
@@ -70,7 +106,7 @@ def check(args):
             raise ValueError(f"No positive copper at {(x,y)} on layer {layer}; review CAM manually")
         return layer,island
     plated = set()
-    for primitive in drill.objects:
+    for primitive in (drill.objects if drill is not None else []):
         if type(primitive).__name__ != "Flash":
             raise ValueError("Contains slots/routed holes; this checker requires round plated through-holes")
         h = primitive.converted(MM)
@@ -118,7 +154,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("zip",type=Path)
     p.add_argument("netlist",type=Path)
-    p.add_argument("--pth",required=True)
+    mode=p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--pth")
+    mode.add_argument("--art-smd", action="store_true", help="JLC color art, no plated holes or vias")
+    p.add_argument("--keyring", nargs=3, type=float, metavar=("X", "Y", "D"), help="One NPTH in board mm")
     p.add_argument("--top",default="GTL")
     p.add_argument("--bottom",default="GBL")
     p.add_argument("--outline",default="GKO")

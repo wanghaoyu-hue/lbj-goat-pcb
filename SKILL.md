@@ -1,6 +1,6 @@
 ---
 name: lbj-goat-pcb
-description: 用嘉立创 EDA 专业版 Gateway 导入 KiCad 或专业版工程、排查 DRC 与飞线、清理直角和阶梯走线，在空白原生工程重绘并核对旧版连线，或用 Gerber、钻孔和连接器尺寸检查手焊装配。适用于 PCB 迁移、EDA 专用券设计流程和打样前复核。
+description: 从照片、透明 PNG 或插画绘制嘉立创彩色 PCB 艺术板、异形钥匙扣和无源 NFC 挂件。用嘉立创 EDA 专业版 Gateway 导入 KiCad 或专业版工程、排查 DRC 与飞线、清理直角和阶梯走线，在空白原生工程重绘并核对旧版连线，或用 Gerber、钻孔和连接器尺寸检查手焊装配。适用于 PCB 迁移、EDA 专用券设计流程和打样前复核。
 ---
 
 # 嘉立创专业版 PCB 迁移与打样复核
@@ -9,6 +9,7 @@ description: 用嘉立创 EDA 专业版 Gateway 导入 KiCad 或专业版工程�
 
 | 用户的任务 | 执行方法 |
 |---|---|
+| 照片转 PCB、双面彩印、异形艺术板、钥匙孔、NFC 或盖片 | [彩色艺术板](references/art-board.md)。先读这一页，用 `scripts/art_board.py` 生成图层或专业版副本。保留天线几何，分别核验机械孔、表面开窗和电气过孔。 |
 | 连上 Gateway、导入文件、检查 DRC 或消除飞线 | [连接、导入与排线](references/gateway-routing.md)。先探测已有桥和窗口，再按工程及文档 UUID 工作。 |
 | 从 KiCad 迁移，或希望用 EDA 专用券并保留连线 | [普通导入、原生重绘与等价验证](references/native-rebuild.md)。先明确交付的是可编辑的导入工程，还是从空白建立的专业版原理图和 PCB。 |
 | 新画、重绘、布线或优化现有 PCB | [走线转角与阶梯清理](references/routing-quality.md)。先固定端点和中途焊盘，优先直连及 45° 转向，检查重叠、折返和无意义直角。保留必要的电气结构。 |

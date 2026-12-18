@@ -1,8 +1,20 @@
 # lbj-goat-pcb
 
-通过嘉立创 EDA 专业版 Gateway 修复 PCB 设计规则错误、重建原理图，并逐针核对重绘前后的连接。
+从照片制作异形彩色 PCB 与 NFC 挂件，通过嘉立创 EDA 专业版 Gateway 修复 PCB 设计规则错误、重建原理图，并逐针核对重绘前后的连接。
 
 [下载 Skill](https://github.com/wanghaoyu-hue/lbj-goat-pcb/raw/refs/heads/main/lbj-goat-pcb.zip) · [使用说明](SKILL.md) · [连接 Gateway](references/gateway-routing.md)
+
+## 从照片制作彩色艺术板
+
+把原图和可用的电路模板交给 Codex，试试这段话。
+
+> 用 $lbj-goat-pcb 把这张透明 PNG 做成双面彩色 NFC 钥匙扣。保留原图，正面不加星点或金圈，左下衣服边缘只留一个 3.5 mm 钥匙孔。背面用独立盖片遮住焊件，另存新工程，核对钻孔和天线。
+
+[艺术板操作指南](references/art-board.md) · [生成脚本](scripts/art_board.py) · [工程适配器](scripts/art_project.py)
+
+- 透明轮廓提取、边缘圆滑处理、正反面彩图、钥匙孔余量检查、可选盖片与垫框 SVG。
+- 带兼容的单板模板时生成嘉立创专业版 `.epro2` 副本。未提供模板时输出制图素材。NFC 预设复用已有的底层电路，安装包不含个人照片或电路工程。
+- 针对无过孔的双面彩印板，支持检查彩印文件、单个非金属孔及表贴焊盘的铜层连通性。射频性能需要装配后实测。
 
 ## WJ202602 Mono V2.0
 
